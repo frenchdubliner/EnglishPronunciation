@@ -238,3 +238,35 @@ def test_the_same_attempt_in_parallel_counts_once(user, new_attempt) -> None:
     assert {p: r.failures for p, r in mastery().items()} == dict.fromkeys(SOUNDS, 1)
     with new_session() as session:
         assert session.scalar(select(func.count()).select_from(UserScoreHistory)) == len(SOUNDS)
+
+
+def test_sounds(user, new_attempt, user_client) -> None:
+    def add(version: str, *scores: float) -> None:
+        for score in scores:
+            attempt_id = new_attempt()
+            record(user, attempt_id, ("s", score))
+            with new_session() as session, session.begin():
+                row = session.scalars(
+                    select(UserScoreHistory).where(UserScoreHistory.attempt_id == attempt_id)
+                ).one()
+                row.model_version = version
+                row.created_at = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=next(day))
+
+    def sounds(accent=RP):
+        return user_client.get("/api/v1/srs/sounds", params={"accent": accent}).json()
+
+    day = iter(range(100))
+    assert sounds() == []
+    add("1", 0, 10, 20, 30, 40, 50, 60, 70, 80)
+    record(user, new_attempt(), ("θ", 30))
+    assert [(s["phoneme"], s["recent_score"], s["attempts"]) for s in sounds()] == [
+        ("θ", 30, 1),
+        ("s", 60, 9),
+    ]
+    assert sounds()[1]["previous_score"] is None, "only four recordings before the last five"
+    add("1", 90)
+    assert (sounds()[1]["recent_score"], sounds()[1]["previous_score"]) == (70, 20)
+    add("2", 100)
+    s = sounds()[1]
+    assert (s["recent_score"], s["previous_score"], s["attempts"]) == (100, None, 11), "a new scale"
+    assert sounds(GA) == []

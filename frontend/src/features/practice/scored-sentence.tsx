@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Exercise, PhonemeScore } from "@/contracts";
-import { BAND_LABEL, BAND_STYLE } from "./bands";
-import { formatScore } from "./score";
+import { BAND_LABEL, BAND_STYLE, formatScore } from "@/lib/score";
 import { scoreSentence, type ScoredLetters, type SentencePart } from "./sentence";
 import { SoundDetails } from "./sound-details";
 

@@ -1,3 +1,4 @@
+export { AccountNav } from "./account-nav";
 export * from "./api";
 export { LoginForm } from "./login-form";
 export { ForgotPasswordForm, ResetPasswordForm } from "./password-reset";

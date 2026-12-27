@@ -1,7 +1,6 @@
 import type { Accent, PhonemeScore } from "@/contracts";
-import { BAND_LABEL } from "./bands";
+import { BAND_LABEL, bandOf, formatScore } from "@/lib/score";
 import { hintFor } from "./hints";
-import { bandOf, formatScore } from "./score";
 
 /** What was scored for one group of letters, and how to improve it. */
 export function SoundDetails({ scores, accent }: { scores: PhonemeScore[]; accent: Accent }) {

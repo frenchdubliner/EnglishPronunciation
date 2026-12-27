@@ -165,6 +165,35 @@
         "title": "Body_create_attempt",
         "type": "object"
       },
+      "DayActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "description": "Graded recordings",
+            "minimum": 0.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "day": {
+            "description": "UTC date",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "xp": {
+            "minimum": 0.0,
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "attempts",
+          "xp"
+        ],
+        "title": "DayActivity",
+        "type": "object"
+      },
       "ErrorResponse": {
         "additionalProperties": false,
         "properties": {
@@ -719,6 +748,61 @@
           "password"
         ],
         "title": "RegistrationConfirm",
+        "type": "object"
+      },
+      "SoundProgress": {
+        "additionalProperties": false,
+        "description": "How the current user has been doing on one sound, in one accent.",
+        "properties": {
+          "attempts": {
+            "description": "Graded recordings containing the sound",
+            "minimum": 1.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "next_review_date": {
+            "format": "date-time",
+            "title": "Next Review Date",
+            "type": "string"
+          },
+          "phoneme": {
+            "examples": [
+              "ɜː"
+            ],
+            "title": "Phoneme",
+            "type": "string"
+          },
+          "previous_score": {
+            "anyOf": [
+              {
+                "description": "0 (worst) to 100 (best)",
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average of the 5 recordings before those; null until there are that many",
+            "title": "Previous Score"
+          },
+          "recent_score": {
+            "description": "Average of the last 5 recordings or fewer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Recent Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "phoneme",
+          "attempts",
+          "recent_score",
+          "previous_score",
+          "next_review_date"
+        ],
+        "title": "SoundProgress",
         "type": "object"
       },
       "SrsQueue": {
@@ -1784,6 +1868,66 @@
         ]
       }
     },
+    "/api/v1/progress/activity": {
+      "get": {
+        "description": "One entry per day up to today, oldest first.",
+        "operationId": "get_activity",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DayActivity"
+                  },
+                  "title": "Response Get Activity",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Activity",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
     "/api/v1/srs/queue": {
       "get": {
         "operationId": "get_srs_queue",
@@ -1852,6 +1996,72 @@
           }
         },
         "summary": "Get Srs Queue",
+        "tags": [
+          "srs"
+        ]
+      }
+    },
+    "/api/v1/srs/sounds": {
+      "get": {
+        "description": "Every sound practised so far, lowest recent score first.",
+        "operationId": "get_sounds",
+        "parameters": [
+          {
+            "description": "Defaults to the user's accent",
+            "in": "query",
+            "name": "accent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Accent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to the user's accent",
+              "title": "Accent"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SoundProgress"
+                  },
+                  "title": "Response Get Sounds",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sounds",
         "tags": [
           "srs"
         ]

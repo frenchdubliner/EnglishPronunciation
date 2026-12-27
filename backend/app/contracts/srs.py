@@ -18,6 +18,18 @@ class PhonemeMasteryRead(Schema):
     last_score: Score
 
 
+class SoundProgress(Schema):
+    """How the current user has been doing on one sound, in one accent."""
+
+    phoneme: str = Field(examples=["ɜː"])
+    attempts: int = Field(ge=1, description="Graded recordings containing the sound")
+    recent_score: Score = Field(description="Average of the last 5 recordings or fewer")
+    previous_score: Score | None = Field(
+        description="Average of the 5 recordings before those; null until there are that many"
+    )
+    next_review_date: datetime
+
+
 class PracticeItem(Schema):
     exercise: ExerciseRead
     target_phonemes: list[str] = Field(

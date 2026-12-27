@@ -17,3 +17,9 @@ class ProgressRead(Schema):
     xp_for_next_level: int = Field(gt=0, description="Size of the current level in XP")
     streak_days: int = Field(ge=0)
     last_active_on: date | None = Field(description="UTC date")
+
+
+class DayActivity(Schema):
+    day: date = Field(description="UTC date")
+    attempts: int = Field(ge=0, description="Graded recordings")
+    xp: int = Field(ge=0)

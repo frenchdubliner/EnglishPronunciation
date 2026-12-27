@@ -1,10 +1,11 @@
+from datetime import UTC, datetime, time, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
-from app.contracts.gamification import ProgressRead, XpAward
+from app.contracts.gamification import DayActivity, ProgressRead, XpAward
 from app.contracts.practice import GradeResult
 from app.core.db import utcnow
 from app.modules.gamification.models import UserProgress, XpEvent
@@ -41,6 +42,27 @@ class GamificationService:
             ),
             last_active_on=last_active_on,
         )
+
+    def get_activity(self, user_id: UUID, days: int) -> list[DayActivity]:
+        """The last `days` days up to today, oldest first, including those without practice."""
+        today = utcnow().date()
+        first = today - timedelta(days=days - 1)
+        activity = {
+            day: DayActivity(day=day, attempts=0, xp=0)
+            for day in (first + timedelta(days=n) for n in range(days))
+        }
+        # Added up here, because databases disagree on how to turn a time into a UTC date.
+        rows = self._session.execute(
+            select(XpEvent.created_at, XpEvent.amount).where(
+                XpEvent.user_id == user_id,
+                XpEvent.created_at >= datetime.combine(first, time(), UTC),
+            )
+        )
+        for created_at, amount in rows:
+            if day := activity.get(created_at.astimezone(UTC).date()):
+                day.attempts += 1
+                day.xp += amount
+        return list(activity.values())
 
     def get_level(self, user_id: UUID) -> int:
         row = self._session.get(UserProgress, user_id)

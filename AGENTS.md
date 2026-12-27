@@ -4,7 +4,7 @@ Self-hosted website for practising English pronunciation in Received Pronunciati
 or General American (`en-US-GA`). Recordings are graded with Wav2Vec2 and DTW, and exercises are
 scheduled with spaced repetition.
 
-**Status:** every backend module is implemented. The progress page is still a placeholder.
+**Status:** every module and page is implemented.
 
 ## Commands
 
@@ -45,7 +45,7 @@ needs it:
 | `backend/migrations/` | database migrations, one linear history |
 | `compose.yaml`, `deploy/`, `*/Dockerfile`, `.env.example` | deployment |
 | `backend/pyproject.toml`, `frontend/package.json` | dependencies |
-| `frontend/src/{lib,contracts}/` | API client, type names, the `Recorder` and `Player` interfaces |
+| `frontend/src/{lib,contracts}/` | API client, score colours, type names, the `Recorder` and `Player` interfaces |
 | `contracts/openapi.json`, `frontend/src/contracts/api.gen.ts` | **Generated.** Never edit by hand |
 
 ## Rules

@@ -1,5 +1,7 @@
+from collections import defaultdict
 from dataclasses import asdict
 from datetime import datetime
+from statistics import fmean
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -9,11 +11,13 @@ from sqlalchemy.orm import Session
 from app.contracts.common import Accent
 from app.contracts.ports import ContentPort, GamificationPort
 from app.contracts.practice import GradeResult
-from app.contracts.srs import PhonemeMasteryRead, SrsQueue
+from app.contracts.srs import PhonemeMasteryRead, SoundProgress, SrsQueue
 from app.core.db import utcnow
 from app.modules.srs.models import UserPhonemeMastery, UserScoreHistory
 from app.modules.srs.scheduling import Schedule, new_schedule, review, score_by_phoneme
 from app.modules.srs.selection import select_exercises
+
+RECENT = 5  # recordings averaged in SoundProgress; a single score says little
 
 
 class SrsService:
@@ -61,6 +65,49 @@ class SrsService:
                 (row.next_review_date for row in rows if row.next_review_date > now), default=None
             ),
         )
+
+    def get_sounds(self, user_id: UUID, accent: Accent) -> list[SoundProgress]:
+        """Every practised sound, lowest recent score first."""
+        mine = (UserScoreHistory.user_id == user_id, UserScoreHistory.accent == accent)
+        by_sound = {"partition_by": UserScoreHistory.phoneme}
+        newest_first = (UserScoreHistory.created_at.desc(), UserScoreHistory.id)
+        ranked = (
+            select(
+                UserScoreHistory.phoneme,
+                UserScoreHistory.score,
+                UserScoreHistory.model_version,
+                func.count().over(**by_sound).label("attempts"),
+                func.row_number().over(**by_sound, order_by=newest_first).label("rank"),
+            )
+            .where(*mine)
+            .subquery()
+        )
+        history = defaultdict(list)
+        for row in self._session.execute(
+            select(ranked).where(ranked.c.rank <= 2 * RECENT).order_by(ranked.c.rank)
+        ):
+            history[row.phoneme].append(row)
+
+        reviews = self._session.execute(
+            select(UserPhonemeMastery.phoneme, UserPhonemeMastery.next_review_date).where(
+                UserPhonemeMastery.user_id == user_id, UserPhonemeMastery.accent == accent
+            )
+        )
+        sounds = []
+        for phoneme, next_review_date in reviews:
+            rows = history[phoneme]
+            scores = [r.score for r in rows if r.model_version == rows[0].model_version]
+            before = scores[RECENT:]
+            sounds.append(
+                SoundProgress(
+                    phoneme=phoneme,
+                    attempts=rows[0].attempts,
+                    recent_score=round(fmean(scores[:RECENT]), 1),
+                    previous_score=round(fmean(before), 1) if len(before) == RECENT else None,
+                    next_review_date=next_review_date,
+                )
+            )
+        return sorted(sounds, key=lambda s: (s.recent_score, s.phoneme))
 
     def _last_practised(self, user_id: UUID, accent: Accent) -> dict[UUID, datetime]:
         rows = self._session.execute(

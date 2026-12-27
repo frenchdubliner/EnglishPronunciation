@@ -11,17 +11,17 @@ import type {
   Recorder,
   SrsQueue,
 } from "@/contracts";
+import { BAND_LABEL, BAND_STYLE, bandOf, formatScore, type Band } from "@/lib/score";
 import type { AttemptState } from "./attempt";
-import { BAND_LABEL, BAND_STYLE } from "./bands";
 import { correctWord, learnerWord } from "./clips";
 import { hintFor } from "./hints";
 import { LevelMeter } from "./level-meter";
 import { PlayButton } from "./play-button";
-import { bandOf, formatScore, weakestSounds, type Band } from "./score";
 import { ScoredSentence } from "./scored-sentence";
 import { playLevelUp, playPass, prepareSounds, useMuted } from "./sounds";
 import { useAttempt } from "./use-attempt";
 import { usePlayback } from "./use-playback";
+import { weakestSounds } from "./weakest-sounds";
 import { XpBar } from "./xp-bar";
 
 export interface PracticeArenaProps {

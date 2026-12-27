@@ -1,2 +1,2 @@
 export * from "./api";
-export { ProgressSummary } from "./progress-summary";
+export { ProgressOverview, type ProgressOverviewProps } from "./progress-overview";

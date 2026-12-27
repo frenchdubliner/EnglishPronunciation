@@ -1,6 +1,6 @@
 import type { Exercise, PhonemeScore } from "@/contracts";
+import { bandOf, type Band } from "@/lib/score";
 import { alignWord } from "./align";
-import { bandOf, type Band } from "./score";
 
 /** Letters shown together, with the scores of the sounds they stand for. */
 export interface ScoredLetters {

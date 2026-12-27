@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.contracts.common import Accent, ErrorResponse
 from app.contracts.ports import ContentPort, GamificationPort
-from app.contracts.srs import SrsQueue
+from app.contracts.srs import SoundProgress, SrsQueue
 from app.core.db import SessionDep
 from app.modules.srs.service import SrsService
 from app.wiring import CurrentUser, get_content, get_gamification
@@ -31,3 +31,13 @@ def get_srs_queue(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> SrsQueue:
     return service.get_queue(user.id, accent or user.target_accent, limit)
+
+
+@router.get("/sounds")
+def get_sounds(
+    user: CurrentUser,
+    service: Service,
+    accent: Annotated[Accent | None, Query(description="Defaults to the user's accent")] = None,
+) -> list[SoundProgress]:
+    """Every sound practised so far, lowest recent score first."""
+    return service.get_sounds(user.id, accent or user.target_accent)

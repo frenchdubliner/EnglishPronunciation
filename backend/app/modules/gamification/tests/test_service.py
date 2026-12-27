@@ -4,11 +4,13 @@ from threading import Barrier
 from uuid import UUID
 
 import pytest
+from sqlalchemy import select
 
 from app.contracts.gamification import XpAward
 from app.contracts.practice import GradeResult
 from app.core.db import new_session
 from app.modules.content.models import Exercise
+from app.modules.gamification.models import XpEvent
 from app.modules.gamification.service import GamificationService
 from app.modules.practice.models import Attempt
 
@@ -113,3 +115,20 @@ def test_the_same_attempt_in_parallel_is_awarded_once(user, new_attempt) -> None
     awards = in_parallel(user, [new_attempt()] * 8)
     assert awards == [XpAward(xp=20, new_level=None)] * 8
     assert progress(user).xp_total == 20
+
+
+def test_activity_includes_days_without_practice(user, new_attempt, user_client, monkeypatch):
+    now = datetime(2026, 3, 10, 0, 30, tzinfo=UTC)
+    monkeypatch.setattr("app.modules.gamification.service.utcnow", lambda: now)
+    # Two days ago, just before midnight; today; and before the period.
+    for overall, ago in ((95, 24.6), (50, 0), (85, 0), (95, 72)):
+        attempt_id = new_attempt()
+        award(user, attempt_id, overall)
+        with new_session() as session, session.begin():
+            event = session.scalars(select(XpEvent).where(XpEvent.attempt_id == attempt_id)).one()
+            event.created_at = now - timedelta(hours=ago)
+    assert user_client.get("/api/v1/progress/activity?days=3").json() == [
+        {"day": "2026-03-08", "attempts": 1, "xp": 20},
+        {"day": "2026-03-09", "attempts": 0, "xp": 0},
+        {"day": "2026-03-10", "attempts": 2, "xp": 15},
+    ]

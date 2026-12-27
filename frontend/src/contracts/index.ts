@@ -23,7 +23,9 @@ export type GradeResult = Schemas["GradeResult"];
 export type PhonemeScore = Schemas["PhonemeScore"];
 
 export type SrsQueue = Schemas["SrsQueue"];
+export type SoundProgress = Schemas["SoundProgress"];
 export type Progress = Schemas["ProgressRead"];
+export type DayActivity = Schemas["DayActivity"];
 
 export type { Recorder } from "./recorder";
 export type { AudioClip, Player } from "./player";

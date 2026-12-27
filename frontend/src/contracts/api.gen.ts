@@ -281,6 +281,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/progress/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Activity
+         * @description One entry per day up to today, oldest first.
+         */
+        get: operations["get_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/srs/queue": {
         parameters: {
             query?: never;
@@ -290,6 +310,26 @@ export interface paths {
         };
         /** Get Srs Queue */
         get: operations["get_srs_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/srs/sounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Sounds
+         * @description Every sound practised so far, lowest recent score first.
+         */
+        get: operations["get_sounds"];
         put?: never;
         post?: never;
         delete?: never;
@@ -375,6 +415,22 @@ export interface components {
              * Format: uuid
              */
             exercise_id: string;
+        };
+        /** DayActivity */
+        DayActivity: {
+            /**
+             * Attempts
+             * @description Graded recordings
+             */
+            attempts: number;
+            /**
+             * Day
+             * Format: date
+             * @description UTC date
+             */
+            day: string;
+            /** Xp */
+            xp: number;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -636,6 +692,37 @@ export interface components {
              * @description From the link in the email
              */
             token: string;
+        };
+        /**
+         * SoundProgress
+         * @description How the current user has been doing on one sound, in one accent.
+         */
+        SoundProgress: {
+            /**
+             * Attempts
+             * @description Graded recordings containing the sound
+             */
+            attempts: number;
+            /**
+             * Next Review Date
+             * Format: date-time
+             */
+            next_review_date: string;
+            /**
+             * Phoneme
+             * @example ɜː
+             */
+            phoneme: string;
+            /**
+             * Previous Score
+             * @description Average of the 5 recordings before those; null until there are that many
+             */
+            previous_score: number | null;
+            /**
+             * Recent Score
+             * @description Average of the last 5 recordings or fewer
+             */
+            recent_score: number;
         };
         /**
          * SrsQueue
@@ -1406,6 +1493,46 @@ export interface operations {
             };
         };
     };
+    get_activity: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayActivity"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_srs_queue: {
         parameters: {
             query?: {
@@ -1426,6 +1553,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SrsQueue"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sounds: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the user's accent */
+                accent?: components["schemas"]["Accent"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SoundProgress"][];
                 };
             };
             /** @description Unauthorized */
