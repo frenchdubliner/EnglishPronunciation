@@ -91,7 +91,7 @@ def _save(attempt_id: UUID, target: GradingTarget, result: GradeResult) -> None:
         attempt.xp_awarded = award.xp
         attempt.new_level = award.new_level
         recording = _release_recording(attempt)
-    _delete(recording)
+    delete_recording(recording)
 
 
 def _fail(attempt_id: UUID, code: str) -> None:
@@ -103,7 +103,7 @@ def _fail(attempt_id: UUID, code: str) -> None:
             attempt.status = AttemptStatus.FAILED
             attempt.error_code = code
             recording = _release_recording(attempt)
-        _delete(recording)
+        delete_recording(recording)
     except Exception:  # for example, the database is down; start() will clean up
         logger.exception("Could not mark attempt %s as failed", attempt_id)
 
@@ -126,7 +126,7 @@ def _release_recording(attempt: Attempt) -> str | None:
     return recording
 
 
-def _delete(recording: str | None) -> None:
+def delete_recording(recording: str | None) -> None:
     if recording is None:
         return
     try:

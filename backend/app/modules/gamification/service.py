@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, time, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
@@ -77,6 +77,15 @@ class GamificationService:
         if event is None:
             event = self._award(progress, attempt_id, xp_for_score(result.overall))
         return XpAward(xp=event.amount, new_level=event.new_level)
+
+    def reset(self, user_id: UUID) -> None:
+        self._session.execute(delete(XpEvent).where(XpEvent.user_id == user_id))
+        # Not deleted, because a parallel award expects the row to stay once it exists.
+        self._session.execute(
+            update(UserProgress)
+            .where(UserProgress.user_id == user_id)
+            .values(xp_total=0, streak_days=0, last_active_on=None)
+        )
 
     def _award(self, progress: UserProgress, attempt_id: UUID, xp: int) -> XpEvent:
         event = XpEvent(

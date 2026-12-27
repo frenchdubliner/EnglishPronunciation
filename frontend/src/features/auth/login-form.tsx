@@ -4,13 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Accent } from "@/contracts";
+import { AccentSelect } from "./accent-select";
 import { login, register } from "./api";
 import { Field, Form, NewPasswordField } from "./form";
-
-const ACCENTS: Record<Accent, string> = {
-  "en-GB-RP": "British (Received Pronunciation)",
-  "en-US-GA": "American (General American)",
-};
 
 export function LoginForm() {
   const router = useRouter();
@@ -50,16 +46,7 @@ export function LoginForm() {
         {registering ? (
           <>
             <NewPasswordField />
-            <label className="flex flex-col gap-1">
-              Accent to practise
-              <select name="accent" className="rounded border px-3 py-2">
-                {Object.entries(ACCENTS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <AccentSelect />
           </>
         ) : (
           <Field label="Password" name="password" type="password" autoComplete="current-password" />

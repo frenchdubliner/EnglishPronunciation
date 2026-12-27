@@ -4,22 +4,25 @@ from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
 
 from app.contracts.common import ErrorResponse
-from app.contracts.ports import ContentPort
+from app.contracts.ports import ContentPort, GamificationPort, SrsPort
 from app.contracts.practice import AttemptPage, AttemptRead
 from app.core.config import get_settings
 from app.core.db import SessionDep
 from app.core.errors import PayloadTooLargeError
 from app.modules.practice import worker
 from app.modules.practice.service import PracticeService
-from app.wiring import CurrentUser, get_content
+from app.wiring import CurrentUser, get_content, get_gamification, get_srs
 
 router = APIRouter(prefix="/attempts", tags=["practice"], responses={401: {"model": ErrorResponse}})
 
 
 def get_service(
-    session: SessionDep, content: Annotated[ContentPort, Depends(get_content)]
+    session: SessionDep,
+    content: Annotated[ContentPort, Depends(get_content)],
+    srs: Annotated[SrsPort, Depends(get_srs)],
+    gamification: Annotated[GamificationPort, Depends(get_gamification)],
 ) -> PracticeService:
-    return PracticeService(session, content)
+    return PracticeService(session, content, srs, gamification)
 
 
 Service = Annotated[PracticeService, Depends(get_service)]
@@ -56,6 +59,13 @@ def list_attempts(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> AttemptPage:
     return service.list_attempts(user.id, exercise_id, limit, offset)
+
+
+@router.delete("", status_code=204)
+def reset_progress(user: CurrentUser, service: Service, background: BackgroundTasks) -> None:
+    """Delete every attempt, sound score, review and XP of the user, in every accent."""
+    for recording in service.reset(user.id):
+        background.add_task(worker.delete_recording, recording)  # runs after the commit
 
 
 @router.get("/{attempt_id}", responses={404: {"model": ErrorResponse}})

@@ -188,3 +188,65 @@ def test_history_is_private_and_newest_first(user_client, user, exercise_id) -> 
     user_client.app.dependency_overrides[get_current_user] = lambda: stranger
     assert user_client.get(URL).json()["total"] == 0
     assert user_client.get(f"{URL}/{ids[0]}").status_code == 404
+
+
+def test_reset_deletes_all_progress_of_this_user_only(
+    user_client, user, exercise_id, monkeypatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "keep_recordings", True)
+
+    def state() -> tuple:
+        progress = user_client.get("/api/v1/progress").json()
+        activity = user_client.get("/api/v1/progress/activity").json()
+        return (
+            user_client.get(URL).json()["total"],
+            len(user_client.get("/api/v1/srs/sounds").json()),
+            progress["xp_total"],
+            progress["streak_days"],
+            progress["last_active_on"] is None,
+            sum(day["attempts"] for day in activity),
+        )
+
+    with new_session() as session, session.begin():
+        row = User(email="other@example.com", password_hash="x", target_accent=RP)
+        session.add(row)
+        session.flush()
+        other = user.model_copy(update={"id": row.id})
+
+    practised = (1, 2, 20, 1, False, 1)
+    for learner in (other, user):
+        user_client.app.dependency_overrides[get_current_user] = lambda who=learner: who
+        finished(user_client, exercise_id)
+        assert state() == practised
+
+    assert user_client.delete(URL).status_code == 204
+    assert state() == (0, 0, 0, 0, True, 0)
+    assert len(recordings()) == 1
+    assert user_client.delete(URL).status_code == 204, "nothing left to delete"
+
+    finished(user_client, exercise_id)
+    assert state() == practised, "practising again starts from zero"
+
+    user_client.app.dependency_overrides[get_current_user] = lambda: other
+    assert state() == practised
+
+
+def test_reset_while_an_attempt_is_being_graded(
+    user_client, user, exercise_id, grading, monkeypatch
+) -> None:
+    attempt_id = pending_attempt(user, exercise_id)
+    path = get_settings().media_dir / "recordings" / "x.wav"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"RIFF")
+    grade = grading.grade
+
+    def reset_meanwhile(recording, target) -> GradeResult:
+        result = grade(recording, target)
+        assert user_client.delete(URL).status_code == 204
+        return result
+
+    monkeypatch.setattr(grading, "grade", reset_meanwhile)
+    worker.grade_attempt(attempt_id)
+    assert user_client.get("/api/v1/progress").json()["xp_total"] == 0
+    assert user_client.get("/api/v1/srs/sounds").json() == []
+    assert recordings() == []

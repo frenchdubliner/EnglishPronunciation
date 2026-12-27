@@ -1,3 +1,4 @@
+export { AccentForm } from "./accent-form";
 export { AccountNav } from "./account-nav";
 export * from "./api";
 export { LoginForm } from "./login-form";

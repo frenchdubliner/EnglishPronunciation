@@ -1,9 +1,9 @@
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.contracts.ports import ContentPort
+from app.contracts.ports import ContentPort, GamificationPort, SrsPort
 from app.contracts.practice import AttemptPage, AttemptRead, AttemptStatus
 from app.core.config import get_settings
 from app.core.errors import NotFoundError
@@ -11,9 +11,17 @@ from app.modules.practice.models import Attempt
 
 
 class PracticeService:
-    def __init__(self, session: Session, content: ContentPort) -> None:
+    def __init__(
+        self,
+        session: Session,
+        content: ContentPort,
+        srs: SrsPort,
+        gamification: GamificationPort,
+    ) -> None:
         self._session = session
         self._content = content
+        self._srs = srs
+        self._gamification = gamification
 
     def submit(self, user_id: UUID, exercise_id: UUID, wav: bytes) -> AttemptRead:
         """Store the recording and a pending attempt. Raise NotFoundError for a bad exercise."""
@@ -59,3 +67,17 @@ class PracticeService:
         return AttemptPage(
             items=[AttemptRead.model_validate(row) for row in rows], total=total or 0
         )
+
+    def reset(self, user_id: UUID) -> list[str]:
+        """Delete every attempt of the user and all progress made with them.
+
+        Return the recordings to delete once this is committed.
+        """
+        # Attempts first, then in the order the worker saves a grade, so that the two cannot
+        # deadlock on PostgreSQL. An attempt being graded meanwhile is dropped by the worker.
+        recordings = self._session.scalars(
+            delete(Attempt).where(Attempt.user_id == user_id).returning(Attempt.recording_path)
+        ).all()
+        self._srs.reset(user_id)
+        self._gamification.reset(user_id)
+        return [recording for recording in recordings if recording is not None]

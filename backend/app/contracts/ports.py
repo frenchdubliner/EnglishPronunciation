@@ -78,6 +78,10 @@ class SrsPort(Protocol):
         """Update the review schedule of every phoneme graded. Idempotent per attempt_id."""
         ...
 
+    def reset(self, user_id: UUID) -> None:
+        """Forget every sound of the user, in every accent."""
+        ...
+
 
 class GamificationPort(Protocol):
     def award_attempt(self, user_id: UUID, attempt_id: UUID, result: GradeResult) -> XpAward:
@@ -85,3 +89,7 @@ class GamificationPort(Protocol):
         ...
 
     def get_level(self, user_id: UUID) -> int: ...
+
+    def reset(self, user_id: UUID) -> None:
+        """Back to level 1, without XP or streak."""
+        ...

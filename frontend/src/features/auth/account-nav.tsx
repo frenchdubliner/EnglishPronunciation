@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api-client";
 import { getMe, logout } from "./api";
 
-/** "Log in" or "Log out", whichever applies. Nothing until the server has answered. */
+/** "Log in", or "Settings" and "Log out", whichever applies. Nothing until the server has answered. */
 export function AccountNav() {
   const pathname = usePathname();
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -47,6 +47,7 @@ export function AccountNav() {
           Could not log out. Try again.
         </span>
       )}
+      <Link href="/settings">Settings</Link>
       <button
         type="button"
         disabled={leaving === "busy"}

@@ -19,7 +19,11 @@ export interface paths {
          * @description Submit a recording. Grading is asynchronous: poll the attempt until it leaves 'pending'.
          */
         post: operations["create_attempt"];
-        delete?: never;
+        /**
+         * Reset Progress
+         * @description Delete every attempt, sound score, review and XP of the user, in every accent.
+         */
+        delete: operations["reset_progress"];
         options?: never;
         head?: never;
         patch?: never;
@@ -885,6 +889,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

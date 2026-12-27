@@ -119,6 +119,9 @@ the grading task both assume it. Back up the `backend` volume, and `postgres` if
 4. In one transaction it saves the result, updates the review schedule of each phoneme and awards XP. Call `record_attempt` before
    `award_attempt`, always in that order, so parallel attempts cannot deadlock on PostgreSQL.
 
+`DELETE /api/v1/attempts` resets a learner: `practice` deletes the attempts, then calls `reset` on
+`SrsPort` and `GamificationPort`. A module that stores new progress must be reset there too.
+
 Grading runs one attempt at a time, on its own thread in the API process (`practice/worker.py`).
 Attempts interrupted by a restart are marked as failed when the backend starts, and the learner
 records again. Recordings are deleted once graded unless `APP_KEEP_RECORDINGS` is set.

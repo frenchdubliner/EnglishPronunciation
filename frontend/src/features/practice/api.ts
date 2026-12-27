@@ -19,3 +19,6 @@ export const getAttempt = (attempt_id: string) =>
 
 export const listAttempts = (query: { exercise_id?: string; limit?: number; offset?: number }) =>
   unwrap(api.GET("/api/v1/attempts", { params: { query } }));
+
+/** Deletes every attempt, sound score, review and XP of the user, in every accent. */
+export const resetProgress = () => unwrap(api.DELETE("/api/v1/attempts"));

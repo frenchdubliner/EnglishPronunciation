@@ -4,7 +4,7 @@ from datetime import datetime
 from statistics import fmean
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
@@ -172,6 +172,10 @@ class SrsService:
                 setattr(row, name, value)
             row.last_score = scores[row.phoneme]
         self._session.flush()
+
+    def reset(self, user_id: UUID) -> None:
+        for table in (UserScoreHistory, UserPhonemeMastery):
+            self._session.execute(delete(table).where(table.user_id == user_id))
 
     def _lock_mastery(
         self, user_id: UUID, accent: Accent, scores: dict[str, float]

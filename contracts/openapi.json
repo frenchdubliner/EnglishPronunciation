@@ -939,6 +939,29 @@
   "openapi": "3.1.0",
   "paths": {
     "/api/v1/attempts": {
+      "delete": {
+        "description": "Delete every attempt, sound score, review and XP of the user, in every accent.",
+        "operationId": "reset_progress",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Reset Progress",
+        "tags": [
+          "practice"
+        ]
+      },
       "get": {
         "operationId": "list_attempts",
         "parameters": [
