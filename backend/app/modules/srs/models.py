@@ -37,6 +37,7 @@ class UserScoreHistory(IdMixin, CreatedAtMixin, Base):
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     attempt_id: Mapped[UUID] = mapped_column(ForeignKey("attempts.id", ondelete="CASCADE"))
+    exercise_id: Mapped[UUID] = mapped_column(ForeignKey("exercises.id", ondelete="CASCADE"))
     accent: Mapped[str] = mapped_column(String(16))
     phoneme: Mapped[str] = mapped_column(String(8))
     score: Mapped[float]

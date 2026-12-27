@@ -493,25 +493,12 @@
             ],
             "title": "Symbol",
             "type": "string"
-          },
-          "tip": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Articulation hint shown to the learner",
-            "title": "Tip"
           }
         },
         "required": [
           "accent",
           "symbol",
-          "example_word",
-          "tip"
+          "example_word"
         ],
         "title": "PhonemeRead",
         "type": "object"
@@ -584,7 +571,7 @@
             "$ref": "#/components/schemas/ExerciseRead"
           },
           "target_phonemes": {
-            "description": "Due sounds this exercise trains; empty when it introduces new ones",
+            "description": "Due sounds this exercise trains; empty for new or extra practice",
             "items": {
               "type": "string"
             },

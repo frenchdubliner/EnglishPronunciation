@@ -1,0 +1,512 @@
+# The exercises, written by hand. After editing, run `make content` (needs the ML packages) to
+# regenerate exercises.json, and commit both files.
+#
+# There are no single-word exercises, because the grader is unreliable without context: in a test
+# with real speakers, a third of correctly spoken single words scored below 70.
+#
+# Learning order: by level, then sentences before drills, then the order below. Level 1 is open to
+# everyone; higher levels unlock with XP. `accents` limits an entry to one accent; by default it is created for both.
+#
+# Avoid digits, abbreviations, words with two pronunciations (read, live, close, tear) and words
+# that natives often say differently from eSpeak (clothes, vegetable): correct speech would fail.
+
+# --- Drills: three words that share one sound. `sound` differs by accent where needed. --------
+
+[[drill]]
+level = 1
+sound = "iː"
+text = "see, green, teach"
+
+[[drill]]
+level = 1
+sound = "ɪ"
+text = "sit, big, milk"
+
+[[drill]]
+level = 1
+sound = "ɛ"
+text = "bed, seven, friend"
+
+[[drill]]
+level = 1
+sound = "æ"
+text = "cat, black, hand"
+
+[[drill]]
+level = 1
+sound = "ʌ"
+text = "cup, love, month"
+
+[[drill]]
+level = 1
+sound = { rp = "ɒ", ga = "ɑː" }
+text = "stop, clock, box"
+
+[[drill]]
+level = 1
+sound = "eɪ"
+text = "day, make, rain"
+
+[[drill]]
+level = 1
+sound = { rp = "əʊ", ga = "oʊ" }
+text = "go, home, boat"
+
+[[drill]]
+level = 1
+sound = "aɪ"
+text = "my, time, light"
+
+[[drill]]
+level = 1
+sound = "uː"
+text = "food, blue, moon"
+
+[[drill]]
+level = 1
+sound = "p"
+text = "pen, happy, stop"
+
+[[drill]]
+level = 1
+sound = "b"
+text = "bag, baby, job"
+
+[[drill]]
+level = 1
+sound = "t"
+text = "ten, top, cat"
+
+[[drill]]
+level = 1
+sound = "d"
+text = "dog, desk, bed"
+
+[[drill]]
+level = 1
+sound = "k"
+text = "key, school, back"
+
+[[drill]]
+level = 1
+sound = "ɡ"
+text = "good, again, leg"
+
+[[drill]]
+level = 1
+sound = "m"
+text = "man, summer, room"
+
+[[drill]]
+level = 1
+sound = "n"
+text = "no, dinner, sun"
+
+[[drill]]
+level = 1
+sound = "s"
+text = "sun, bus, glass"
+
+[[drill]]
+level = 1
+sound = "f"
+text = "five, coffee, leaf"
+
+[[drill]]
+level = 2
+sound = "θ"
+text = "think, thumb, three"
+
+[[drill]]
+level = 2
+sound = "ð"
+text = "this, mother, breathe"
+
+[[drill]]
+level = 2
+sound = "ʃ"
+text = "shop, fish, station"
+
+[[drill]]
+level = 2
+sound = "tʃ"
+text = "cheese, teacher, watch"
+
+[[drill]]
+level = 2
+sound = "dʒ"
+text = "job, orange, bridge"
+
+[[drill]]
+level = 2
+sound = "v"
+text = "very, seven, love"
+
+[[drill]]
+level = 2
+sound = "z"
+text = "zoo, busy, nose"
+
+[[drill]]
+level = 2
+sound = "ŋ"
+text = "sing, long, king"
+
+[[drill]]
+level = 2
+sound = "l"
+text = "leg, yellow, ball"
+
+[[drill]]
+level = 2
+sound = "ɹ"
+text = "red, sorry, bread"
+
+[[drill]]
+level = 2
+sound = "w"
+text = "we, window, away"
+
+[[drill]]
+level = 2
+sound = "j"
+text = "yes, you, yellow"
+
+[[drill]]
+level = 2
+sound = "h"
+text = "hat, house, behind"
+
+[[drill]]
+level = 2
+sound = "ʊ"
+text = "book, good, foot"
+
+[[drill]]
+level = 2
+sound = "aʊ"
+text = "house, now, brown"
+
+[[drill]]
+level = 2
+sound = "ɔɪ"
+text = "boy, coin, noise"
+
+[[drill]]
+level = 2
+sound = "ɜː"
+text = "bird, nurse, word"
+
+[[drill]]
+level = 2
+sound = "ɔː"
+text = "saw, law, daughter"
+
+[[drill]]
+level = 2
+accents = ["rp"]
+sound = "ɑː"
+text = "bath, glass, car"
+
+[[drill]]
+level = 2
+accents = ["ga"]
+sound = "ɑːɹ"
+text = "car, start, garden"
+
+[[drill]]
+level = 3
+sound = "ə"
+text = "today, problem, second"
+
+[[drill]]
+level = 3
+sound = "ʒ"
+text = "vision, pleasure, usually"
+
+[[drill]]
+level = 3
+accents = ["rp"]
+sound = "iə"
+text = "beer, near, clear"
+
+[[drill]]
+level = 3
+accents = ["rp"]
+sound = "eə"
+text = "hair, chair, square"
+
+[[drill]]
+level = 3
+accents = ["ga"]
+sound = "ɪɹ"
+text = "beer, near, clear"
+
+[[drill]]
+level = 3
+accents = ["ga"]
+sound = "ɛɹ"
+text = "hair, chair, square"
+
+[[drill]]
+level = 3
+accents = ["ga"]
+sound = "ɔːɹ"
+text = "door, north, morning"
+
+[[drill]]
+level = 3
+sound = { rp = "ɐ", ga = "ɚ" }
+text = "water, teacher, sister"
+
+[[drill]]
+level = 3
+accents = ["ga"]
+sound = "ɾ"
+text = "water, city, better"
+
+# --- Sentences. -------------------------------------------------------------------------------
+
+[[sentence]]
+level = 1
+text = "Nice to meet you."
+
+[[sentence]]
+level = 1
+text = "Can you help me?"
+
+[[sentence]]
+level = 1
+text = "I like black coffee."
+
+[[sentence]]
+level = 1
+text = "The sun is hot today."
+
+[[sentence]]
+level = 1
+text = "We go home at ten."
+
+[[sentence]]
+level = 1
+text = "My friend has a big dog."
+
+[[sentence]]
+level = 1
+text = "Come and sit down."
+
+[[sentence]]
+level = 1
+text = "The bus is late again."
+
+[[sentence]]
+level = 1
+text = "Say hello to your brother."
+
+[[sentence]]
+level = 1
+text = "These people are my family."
+
+[[sentence]]
+level = 1
+text = "I would like a coffee."
+
+[[sentence]]
+level = 2
+text = "What time does the shop open?"
+
+[[sentence]]
+level = 2
+text = "I think this is the wrong key."
+
+[[sentence]]
+level = 2
+text = "The children are playing in the garden."
+
+[[sentence]]
+level = 2
+text = "She sells fresh fish at the market."
+
+[[sentence]]
+level = 2
+text = "Could you pass me the salt, please?"
+
+[[sentence]]
+level = 2
+text = "The boy put his book on the chair."
+
+[[sentence]]
+level = 2
+text = "My brother and my mother love cooking."
+
+[[sentence]]
+level = 2
+text = "We found a brown mouse in the house."
+
+[[sentence]]
+level = 2
+text = "The first bird sang early in the morning."
+
+[[sentence]]
+level = 2
+text = "Which jacket did you choose?"
+
+[[sentence]]
+level = 2
+text = "The women had breakfast on Wednesday."
+
+[[sentence]]
+level = 2
+text = "That is enough water, thank you."
+
+[[sentence]]
+level = 2
+text = "He drinks a cup of tea every morning."
+
+[[sentence]]
+level = 3
+text = "Thank you for everything you have done."
+
+[[sentence]]
+level = 3
+text = "The weather was better than we thought."
+
+[[sentence]]
+level = 3
+text = "I would rather have a glass of water."
+
+[[sentence]]
+level = 3
+text = "He usually watches television after dinner."
+
+[[sentence]]
+level = 3
+text = "There are three thousand people here."
+
+[[sentence]]
+level = 3
+text = "The nurse worked on Thursday and Saturday."
+
+[[sentence]]
+level = 3
+text = "She wore a purple shirt and a grey skirt."
+
+[[sentence]]
+level = 3
+text = "Our village is very quiet in the winter."
+
+[[sentence]]
+level = 3
+text = "Please leave the parcel next to the front door."
+
+[[sentence]]
+level = 3
+text = "The doctor asked me to take a deep breath."
+
+[[sentence]]
+level = 3
+text = "The restaurant is on a small island."
+
+[[sentence]]
+level = 3
+text = "This chair is very comfortable."
+
+[[sentence]]
+level = 3
+text = "I like chocolate and tomato soup."
+
+[[sentence]]
+level = 3
+text = "What is on your schedule for tomorrow?"
+
+[[sentence]]
+level = 4
+text = "The long journey along the river was a pleasure."
+
+[[sentence]]
+level = 4
+text = "Although it was raining, they walked through the park."
+
+[[sentence]]
+level = 4
+text = "The architect changed the shape of the kitchen."
+
+[[sentence]]
+level = 4
+text = "I bought these shoes at a little shop near the bridge."
+
+[[sentence]]
+level = 4
+text = "Would you mind turning the music down?"
+
+[[sentence]]
+level = 4
+text = "They both have birthdays on the fourth of July."
+
+[[sentence]]
+level = 4
+text = "The engineer explained the problem very clearly."
+
+[[sentence]]
+level = 4
+text = "Her youngest daughter is studying chemistry."
+
+[[sentence]]
+level = 4
+text = "We should have caught the earlier train."
+
+[[sentence]]
+level = 4
+text = "A squirrel ran up the tall tree."
+
+[[sentence]]
+level = 4
+text = "The advertisement was on the wall for months."
+
+[[sentence]]
+level = 4
+text = "He did a thorough job in the laboratory."
+
+[[sentence]]
+level = 5
+text = "Six thick thistle sticks stood by the path."
+
+[[sentence]]
+level = 5
+text = "She sells sea shells by the sea shore."
+
+[[sentence]]
+level = 5
+text = "The sheep on the ship slept in cheap sheets."
+
+[[sentence]]
+level = 5
+text = "Red lorry, yellow lorry, red lorry, yellow lorry."
+
+[[sentence]]
+level = 5
+text = "Whether the weather is warm or whether the weather is cold, we walk."
+
+[[sentence]]
+level = 5
+text = "The rural brewery was thoroughly refurbished in February."
+
+[[sentence]]
+level = 5
+text = "I particularly enjoyed the anniversary celebration."
+
+[[sentence]]
+level = 5
+text = "A proper cup of coffee in a proper copper coffee pot."
+
+[[sentence]]
+level = 5
+text = "Unfortunately, her explanation was completely unbelievable."
+
+[[sentence]]
+level = 5
+text = "They were particularly interested in the statistics."
+
+[[sentence]]
+level = 5
+text = "The author of the third article was thoroughly thanked."

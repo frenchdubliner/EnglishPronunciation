@@ -1,2 +1,2 @@
 export * from "./api";
-export { PracticeSession, type PracticeSessionProps } from "./practice-session";
+export { PracticeArena, type PracticeArenaProps } from "./practice-arena";

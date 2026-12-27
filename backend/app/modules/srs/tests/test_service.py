@@ -99,8 +99,9 @@ def graded(*scores: tuple[str, float]) -> GradeResult:
 
 def record(user, attempt_id, *scores, accent=RP) -> None:
     with new_session() as session, session.begin():
+        exercise_id = session.get_one(Attempt, attempt_id).exercise_id
         SrsService(session, FakeContent(), FakeLevels()).record_attempt(
-            user.id, attempt_id, accent, graded(*scores)
+            user.id, attempt_id, exercise_id, accent, graded(*scores)
         )
 
 
@@ -156,7 +157,8 @@ def test_queue_lists_weak_sounds_first(user, new_attempt, clock) -> None:
     assert [(i.exercise.text, i.target_phonemes) for i in result.items] == [
         ("θ", ["θ"]),
         ("r", ["r"]),
-        ("n", []),
+        ("n", []),  # a new sound
+        ("s", []),  # known, but this exercise was never practised
     ]
     assert result.next_review_date == clock.now + timedelta(days=1)
 
@@ -179,9 +181,27 @@ def test_failing_sound_rests_then_returns(user, new_attempt, clock) -> None:
     content = FakeContent("ɔɪ")
     for _ in range(3):
         record(user, new_attempt(), ("ɔɪ", 20))
-    assert queue(user, content).items == []
+    resting = queue(user, content)
+    assert resting.due_phonemes == [] and resting.items[0].target_phonemes == []
     clock.now += timedelta(days=1)
     assert [i.target_phonemes for i in queue(user, content).items] == [["ɔɪ"]]
+
+
+def test_queue_never_runs_dry(user, new_attempt, clock) -> None:
+    content = FakeContent("s", "r", "s r")
+    for exercise, scores in zip(content.exercises[:2], (("s", 95), ("r", 95)), strict=True):
+        with new_session() as session, session.begin():
+            row = Exercise(id=exercise.id, kind="word", accent=RP, level=1, text="x", words=[])
+            session.add(row)
+            session.flush()
+            attempt = Attempt(user_id=user.id, exercise_id=row.id)
+            session.add(attempt)
+            session.flush()
+            attempt_id = attempt.id
+        record(user, attempt_id, scores)
+    result = queue(user, content)
+    assert result.due_phonemes == []
+    assert [i.exercise.text for i in result.items] == ["s r", "s", "r"]  # new, then oldest first
 
 
 def test_queue_over_http(user_client) -> None:

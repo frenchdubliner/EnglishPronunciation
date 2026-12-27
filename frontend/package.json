@@ -9,7 +9,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "gen:api": "openapi-typescript ../contracts/openapi.json -o src/contracts/api.gen.ts",
     "check:api": "openapi-typescript ../contracts/openapi.json -o src/contracts/api.gen.ts --check",
-    "check": "npm run check:api && npm run lint && npm run typecheck"
+    "test": "vitest run",
+    "check": "npm run check:api && npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
     "next": "^16.0.0",
@@ -26,6 +27,7 @@
     "eslint-config-next": "^16.0.0",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
   }
 }

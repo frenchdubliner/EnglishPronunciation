@@ -1,4 +1,4 @@
-.PHONY: migrate setup setup-backend setup-frontend contract check check-backend check-frontend
+.PHONY: content migrate setup setup-backend setup-frontend contract check check-backend check-frontend
 
 setup: setup-backend setup-frontend
 
@@ -8,9 +8,13 @@ setup-backend:
 setup-frontend:
 	cd frontend && npm install
 
-# Create or update the development database.
+# Create or update the development database and its exercises.
 migrate:
-	mkdir -p backend/data && cd backend && .venv/bin/alembic upgrade head
+	mkdir -p backend/data && cd backend && .venv/bin/alembic upgrade head && .venv/bin/python -m app.modules.content.seed
+
+# After editing backend/app/modules/content/data/source.toml. Needs the ML packages.
+content:
+	cd backend && .venv/bin/python -m scripts.build_content
 
 # Regenerate contracts/openapi.json and the frontend types from the backend schemas.
 contract:

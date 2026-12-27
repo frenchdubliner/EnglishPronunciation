@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from app.contracts.common import Accent
@@ -17,8 +18,12 @@ def exercise(sounds: str) -> ExerciseRead:
     )
 
 
-def chosen(exercises, due, known="", limit=10) -> list[tuple[str, list[str]]]:
-    items = select_exercises(exercises, due, known.split(), limit)
+def chosen(exercises, due, known="", limit=10, last=None) -> list[tuple[str, list[str]]]:
+    """Without the exercises that are only extra practice, unless `last` is given."""
+    items = select_exercises(exercises, due, known.split(), last or {}, limit)
+    if last is None:
+        new = {e.id for e in exercises if not set(e.text.split()) <= set(known.split())}
+        items = [i for i in items if i.target_phonemes or i.exercise.id in new]
     return [(i.exercise.text, i.target_phonemes) for i in items]
 
 
@@ -54,3 +59,13 @@ def test_new_sounds_follow_due_ones_without_repeats() -> None:
 def test_a_new_user_starts_in_learning_order() -> None:
     pool = [exercise(s) for s in ("s", "s s", "r")]
     assert chosen(pool, {}, limit=2) == [("s", []), ("s s", [])]
+
+
+def test_extra_practice_prefers_what_was_not_practised_lately() -> None:
+    pool = [exercise(s) for s in ("a", "b", "a b", "z")]
+    last = {
+        pool[0].id: datetime(2026, 1, 2, tzinfo=UTC),
+        pool[1].id: datetime(2026, 1, 1, tzinfo=UTC),
+    }
+    names = [text for text, _ in chosen(pool, {}, "a b", last=last)]
+    assert names == ["z", "a b", "b", "a"]

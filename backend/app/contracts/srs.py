@@ -21,7 +21,7 @@ class PhonemeMasteryRead(Schema):
 class PracticeItem(Schema):
     exercise: ExerciseRead
     target_phonemes: list[str] = Field(
-        description="Due sounds this exercise trains; empty when it introduces new ones"
+        description="Due sounds this exercise trains; empty for new or extra practice"
     )
 
 

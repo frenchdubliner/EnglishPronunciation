@@ -1,7 +1,7 @@
 FROM python:3.13-slim
 WORKDIR /app
 
-# Set to "postgres,ml" once grading is implemented; ml adds PyTorch (CPU build).
+# "postgres,ml" enables grading; ml adds PyTorch (CPU build).
 ARG EXTRAS=postgres
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/data/huggingface
 
@@ -18,4 +18,4 @@ RUN useradd --uid 1000 app && mkdir /data && chown app /data
 USER app
 VOLUME /data
 
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && python -m app.modules.content.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

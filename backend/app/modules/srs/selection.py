@@ -1,6 +1,8 @@
 """Which exercises to practise. Pure functions, no database."""
 
 from collections.abc import Collection, Mapping, Sequence
+from datetime import datetime
+from uuid import UUID
 
 from app.contracts.content import ExerciseRead
 from app.contracts.srs import PracticeItem
@@ -13,9 +15,11 @@ def select_exercises(
     exercises: Sequence[ExerciseRead],
     due: Mapping[str, float],
     known: Collection[str],
+    last_practised: Mapping[UUID, datetime],
     limit: int,
 ) -> list[PracticeItem]:
-    """Exercises that cover the due sounds, then ones that introduce sounds not in `known`.
+    """Exercises that cover the due sounds, then ones that introduce sounds not in `known`, then
+    ones never practised, then the least recently practised: there is always something to do.
 
     `exercises` is in learning order, which also breaks ties. `due` maps sounds to their last
     score, weakest first.
@@ -47,10 +51,13 @@ def select_exercises(
         )
         uncovered = {p: s for p, s in uncovered.items() if p not in sounds[best.id]}
 
-    for exercise in exercises:
-        if len(items) >= limit:
-            break
-        if exercise.id not in used and not sounds[exercise.id] <= set(known):
-            used.add(exercise.id)
-            items.append(PracticeItem(exercise=exercise, target_phonemes=[]))
+    rest = [e for e in exercises if e.id not in used]
+    new_sounds = [e for e in rest if not sounds[e.id] <= set(known)]
+    others = [e for e in rest if sounds[e.id] <= set(known)]
+    never = [e for e in others if e.id not in last_practised]
+    again = sorted(  # stable, so ties stay in learning order
+        (e for e in others if e.id in last_practised), key=lambda e: last_practised[e.id]
+    )
+    for exercise in [*new_sounds, *never, *again][: max(0, limit - len(items))]:
+        items.append(PracticeItem(exercise=exercise, target_phonemes=[]))
     return items

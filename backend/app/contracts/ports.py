@@ -64,7 +64,12 @@ class GradingPort(Protocol):
 
 class SrsPort(Protocol):
     def record_attempt(
-        self, user_id: UUID, attempt_id: UUID, accent: Accent, result: GradeResult
+        self,
+        user_id: UUID,
+        attempt_id: UUID,
+        exercise_id: UUID,
+        accent: Accent,
+        result: GradeResult,
     ) -> None:
         """Update the review schedule of every phoneme graded. Idempotent per attempt_id."""
         ...

@@ -1,7 +1,8 @@
 from dataclasses import asdict
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
@@ -24,7 +25,7 @@ class SrsService:
         self._levels = levels
 
     def get_queue(self, user_id: UUID, accent: Accent, limit: int) -> SrsQueue:
-        """Exercises for the due phonemes, weakest first, then new ones. `limit` caps `items`."""
+        """Exercises for the due phonemes, weakest first, then others. `limit` caps `items`."""
         now = utcnow()
         rows = self._session.scalars(
             select(UserPhonemeMastery).where(
@@ -53,6 +54,7 @@ class SrsService:
                 exercises,
                 due={row.phoneme: row.last_score for row in due},
                 known={row.phoneme for row in rows},
+                last_practised=self._last_practised(user_id, accent),
                 limit=limit,
             ),
             next_review_date=min(
@@ -60,8 +62,21 @@ class SrsService:
             ),
         )
 
+    def _last_practised(self, user_id: UUID, accent: Accent) -> dict[UUID, datetime]:
+        rows = self._session.execute(
+            select(UserScoreHistory.exercise_id, func.max(UserScoreHistory.created_at))
+            .where(UserScoreHistory.user_id == user_id, UserScoreHistory.accent == accent)
+            .group_by(UserScoreHistory.exercise_id)
+        )
+        return {exercise_id: practised for exercise_id, practised in rows}
+
     def record_attempt(
-        self, user_id: UUID, attempt_id: UUID, accent: Accent, result: GradeResult
+        self,
+        user_id: UUID,
+        attempt_id: UUID,
+        exercise_id: UUID,
+        accent: Accent,
+        result: GradeResult,
     ) -> None:
         recorded = select(UserScoreHistory.id).where(UserScoreHistory.attempt_id == attempt_id)
         if self._session.scalars(recorded.limit(1)).first() is not None:
@@ -80,6 +95,7 @@ class SrsService:
                         {
                             "user_id": user_id,
                             "attempt_id": attempt_id,
+                            "exercise_id": exercise_id,
                             "accent": accent,
                             "phoneme": phoneme,
                             "score": score,

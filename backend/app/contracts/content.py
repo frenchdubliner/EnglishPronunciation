@@ -16,7 +16,6 @@ class PhonemeRead(Schema):
     accent: Accent
     symbol: str = Field(description="IPA symbol", examples=["ɜː"])
     example_word: str = Field(examples=["nurse"])
-    tip: str | None = Field(description="Articulation hint shown to the learner")
 
 
 class ExerciseWord(Schema):

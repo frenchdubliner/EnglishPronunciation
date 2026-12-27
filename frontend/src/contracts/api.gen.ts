@@ -544,11 +544,6 @@ export interface components {
              * @example ɜː
              */
             symbol: string;
-            /**
-             * Tip
-             * @description Articulation hint shown to the learner
-             */
-            tip: string | null;
         };
         /** PhonemeScore */
         PhonemeScore: {
@@ -584,7 +579,7 @@ export interface components {
             exercise: components["schemas"]["ExerciseRead"];
             /**
              * Target Phonemes
-             * @description Due sounds this exercise trains; empty when it introduces new ones
+             * @description Due sounds this exercise trains; empty for new or extra practice
              */
             target_phonemes: string[];
         };

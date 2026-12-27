@@ -4,13 +4,15 @@ Self-hosted website for practising English pronunciation in Received Pronunciati
 or General American (`en-US-GA`). Recordings are graded with Wav2Vec2 and DTW, and exercises are
 scheduled with spaced repetition.
 
-**Status:** `auth`, `grading`, `srs` and `gamification` are implemented. `content` and `practice` are stubs whose service methods raise `NotImplementedError`, which the API returns as 501.
+**Status:** every backend module except `practice` is implemented. The service methods of `practice` raise
+`NotImplementedError`, which the API returns as 501.
 
 ## Commands
 
 ```sh
 make setup              # backend/.venv (without the ML packages) and node_modules
-make migrate            # create or update the development database
+make migrate            # create or update the development database and its exercises
+make content            # after editing the exercises in content/data/source.toml (needs ML packages)
 make contract           # after changing backend/app/contracts or a route
 make -j2 check          # lint, types, tests, import rules, contract freshness
 
@@ -71,6 +73,12 @@ Not enforced automatically:
 - Put module tests in `backend/app/modules/<name>/tests/`. Shared fixtures, including a logged-in
   `user_client`, are in `backend/conftest.py`.
 
+## Changing the exercises
+
+Edit `backend/app/modules/content/data/source.toml`, run `make content`, and commit it with the
+generated `exercises.json`. Phonemes come from `grading/g2p.py`, the symbols the grader knows. Every
+deployment loads the file; exercises removed from it are hidden, not deleted.
+
 ## Changing the database
 
 Edit the module's `models.py`, then:
@@ -94,7 +102,7 @@ docker compose up -d --build
 ```
 
 Caddy serves the site, routes `/api` to the backend, and obtains HTTPS certificates. The backend
-applies migrations when it starts, and refuses to start in production without SMTP credentials or
+applies migrations and loads the exercises when it starts, and refuses to start in production without SMTP credentials or
 with a non-HTTPS public address (localhost excepted). Run one backend container: migrations and
 the grading task both assume it. Back up the `backend` volume, and `postgres` if used.
 
@@ -118,7 +126,8 @@ mark stale `pending` attempts as failed.
   first graded attempt downloads a 1.26 GB model to the `backend` volume.
 - **Grading does not verify an accent.** Natives score almost the same against either accent, and
   scoring constants are uncalibrated: they were never compared with human ratings of learners.
-- **Exercise phonemes** must be the symbols produced by `grading/g2p.py`; `grading` raises
-  `ValueError` for unknown ones. `content` cannot import it, so add a port or a seeding script.
+- **Short recordings are graded unfairly.** Without context the model drifts to sounds of other
+  languages ("up" is heard as Spanish-like "ap"): a third of single words spoken correctly by real
+  people scored below 70. Drills of three words are affected too, sentences much less.
 - **Licence:** `phonemizer` and eSpeak NG are GPLv3. Check this before distributing the app.
 - **Reference audio:** DTW needs a native recording per exercise, as 16 kHz mono PCM WAV. Without one, `prosody` is null.
