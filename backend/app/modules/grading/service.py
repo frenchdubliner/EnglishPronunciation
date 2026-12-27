@@ -24,6 +24,9 @@ class GradingService:
     def __init__(self, settings: Settings) -> None:
         self._model = get_model(settings.acoustic_model, settings.torch_device)
 
+    def prepare(self) -> None:
+        self._model.load()
+
     def grade(self, recording: Path, target: GradingTarget) -> GradeResult:
         positions = [
             (w, p) for w, word in enumerate(target.words) for p in range(len(word.phonemes))

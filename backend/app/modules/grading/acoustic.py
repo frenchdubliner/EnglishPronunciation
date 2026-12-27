@@ -41,7 +41,7 @@ class AcousticModel:
         revision = REVISIONS.get(self.model_name)
         return f"{self.model_name}@{revision[:8]}" if revision else self.model_name
 
-    def _load(self) -> tuple[Any, Any, tuple[str, ...]]:
+    def load(self) -> tuple[Any, Any, tuple[str, ...]]:
         with self._lock:
             if self._loaded is None:
                 from huggingface_hub import snapshot_download
@@ -75,7 +75,7 @@ class AcousticModel:
 
         from app.modules.grading.audio import SAMPLE_RATE
 
-        model, extractor, tokens = self._load()
+        model, extractor, tokens = self.load()
         inputs = extractor(samples.numpy(), sampling_rate=SAMPLE_RATE, return_tensors="pt")
         with torch.inference_mode():
             output = model(inputs.input_values.to(self.device), output_hidden_states=True)

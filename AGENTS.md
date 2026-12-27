@@ -4,8 +4,7 @@ Self-hosted website for practising English pronunciation in Received Pronunciati
 or General American (`en-US-GA`). Recordings are graded with Wav2Vec2 and DTW, and exercises are
 scheduled with spaced repetition.
 
-**Status:** every backend module except `practice` is implemented. The service methods of `practice` raise
-`NotImplementedError`, which the API returns as 501.
+**Status:** every backend module is implemented. The progress page is still a placeholder.
 
 ## Commands
 
@@ -114,16 +113,17 @@ the grading task both assume it. Back up the `backend` volume, and `postgres` if
 4. In one transaction it saves the result, updates the review schedule of each phoneme and awards XP. Call `record_attempt` before
    `award_attempt`, always in that order, so parallel attempts cannot deadlock on PostgreSQL.
 
-The task runs inside the API process, so a restart loses attempts in progress. `practice` must
-mark stale `pending` attempts as failed.
+Grading runs one attempt at a time, on its own thread in the API process (`practice/worker.py`).
+Attempts interrupted by a restart are marked as failed when the backend starts, and the learner
+records again. Recordings are deleted once graded unless `APP_KEEP_RECORDINGS` is set.
 
 ## Known gaps
 
 - **Rate limiting:** emails have a cooldown per address, but nothing limits requests per visitor. A
   script could guess passwords, or sign up many addresses and use up the SMTP quota. Add a limit
   before opening the site to the public.
-- **Grading is not enabled by default in Docker.** Set `BACKEND_EXTRAS=postgres,ml` and rebuild. The
-  first graded attempt downloads a 1.26 GB model to the `backend` volume.
+- **Grading capacity:** about 4 GB of memory, and one attempt at a time. The first start downloads a
+  1.3 GB model to the `backend` volume. Many simultaneous learners would have to wait.
 - **Grading does not verify an accent.** Natives score almost the same against either accent, and
   scoring constants are uncalibrated: they were never compared with human ratings of learners.
 - **Short recordings are graded unfairly.** Without context the model drifts to sounds of other

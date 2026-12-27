@@ -1,8 +1,8 @@
 FROM python:3.13-slim
 WORKDIR /app
 
-# "postgres,ml" enables grading; ml adds PyTorch (CPU build).
-ARG EXTRAS=postgres
+# ml adds PyTorch (CPU build). Without it the site runs but cannot grade.
+ARG EXTRAS=postgres,ml
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/data/huggingface
 
 # Dependencies first, so a code change does not reinstall them.

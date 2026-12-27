@@ -4,18 +4,22 @@ from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
 
 from app.contracts.common import ErrorResponse
+from app.contracts.ports import ContentPort
 from app.contracts.practice import AttemptPage, AttemptRead
 from app.core.config import get_settings
 from app.core.db import SessionDep
 from app.core.errors import PayloadTooLargeError
-from app.modules.practice.service import PracticeService, grade_attempt
-from app.wiring import CurrentUser
+from app.modules.practice import worker
+from app.modules.practice.service import PracticeService
+from app.wiring import CurrentUser, get_content
 
 router = APIRouter(prefix="/attempts", tags=["practice"], responses={401: {"model": ErrorResponse}})
 
 
-def get_service(session: SessionDep) -> PracticeService:
-    return PracticeService(session)
+def get_service(
+    session: SessionDep, content: Annotated[ContentPort, Depends(get_content)]
+) -> PracticeService:
+    return PracticeService(session, content)
 
 
 Service = Annotated[PracticeService, Depends(get_service)]
@@ -39,7 +43,7 @@ def create_attempt(
     if len(wav) > limit:
         raise PayloadTooLargeError(f"Recording exceeds {limit} bytes")
     attempt = service.submit(user.id, exercise_id, wav)
-    background.add_task(grade_attempt, attempt.id)
+    background.add_task(worker.enqueue, attempt.id)  # runs after the commit
     return attempt
 
 

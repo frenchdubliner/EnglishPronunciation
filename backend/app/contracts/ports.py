@@ -57,6 +57,10 @@ class ContentPort(Protocol):
 
 
 class GradingPort(Protocol):
+    def prepare(self) -> None:
+        """Load, and if necessary download, the model. Optional: `grade` does it when needed."""
+        ...
+
     def grade(self, recording: Path, target: GradingTarget) -> GradeResult:
         """Pure computation: no database access. Raise GradingError on unusable audio."""
         ...

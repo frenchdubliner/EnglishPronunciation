@@ -10,6 +10,7 @@ from app.core.errors import install_error_handlers
 from app.modules.auth.router import router as auth_router
 from app.modules.content.router import router as content_router
 from app.modules.gamification.router import router as gamification_router
+from app.modules.practice import worker
 from app.modules.practice.router import router as practice_router
 from app.modules.srs.router import router as srs_router
 
@@ -17,7 +18,9 @@ from app.modules.srs.router import router as srs_router
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     get_settings()  # fail at startup, not on the first request, if configuration is invalid
+    worker.start()
     yield
+    worker.stop()
 
 
 def operation_id(route: APIRoute) -> str:

@@ -23,7 +23,7 @@ services:
     build:
       context: ./backend
       args:
-        EXTRAS: ${BACKEND_EXTRAS:-postgres}
+        EXTRAS: ${BACKEND_EXTRAS:-postgres,ml}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -31,6 +31,7 @@ services:
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
       APP_DATABASE_URL: ${APP_DATABASE_URL:-sqlite:////data/app.db}
       APP_MEDIA_DIR: /data/media
+      APP_PRELOAD_MODEL: ${APP_PRELOAD_MODEL:-true}
     volumes:
       - backend:/data
     healthcheck:

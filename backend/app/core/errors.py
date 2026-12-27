@@ -47,8 +47,3 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
         return _response(exc.status_code, exc.code, exc.message)
-
-    # Scaffold stubs raise NotImplementedError. Remove once every service is implemented.
-    @app.exception_handler(NotImplementedError)
-    def handle_stub(_: Request, exc: NotImplementedError) -> JSONResponse:
-        return _response(501, "not_implemented", str(exc) or "Not implemented yet")

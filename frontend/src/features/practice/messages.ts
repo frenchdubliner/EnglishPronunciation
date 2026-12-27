@@ -6,6 +6,7 @@ const GRADING: Record<string, string> = {
   no_speech:
     "We could not hear any speech. Check that the right microphone is selected and not muted.",
   clipped: "The recording is distorted. Move away from the microphone or lower its volume.",
+  grading_unavailable: "This server is not set up to grade recordings. Tell its administrator.",
   internal_error: "Something went wrong while grading. This is not your fault; please try again.",
 };
 

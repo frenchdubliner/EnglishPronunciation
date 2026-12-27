@@ -41,6 +41,8 @@ class Settings(BaseSettings):
 
     acoustic_model: str = "facebook/wav2vec2-lv-60-espeak-cv-ft"
     torch_device: str = "cpu"
+    # Load the model at startup, so the first learner does not wait for it.
+    preload_model: bool = False
 
     @property
     def cookie_secure(self) -> bool:
