@@ -14,10 +14,10 @@ from app.contracts.content import (
     PhonemeRead,
 )
 from app.contracts.ports import GradingTarget
-from app.core.config import get_settings
 from app.core.errors import NotFoundError
 from app.modules.content.models import Exercise, Phoneme
 
+AUDIO = Path(__file__).parent / "data" / "audio"
 LEARNING_ORDER = (Exercise.level, Exercise.position)
 
 
@@ -106,4 +106,4 @@ def _read(row: Exercise) -> ExerciseRead:
 def _audio_path(row: Exercise) -> Path | None:
     if row.reference_audio_path is None:
         return None
-    return get_settings().media_dir / row.reference_audio_path
+    return AUDIO / row.reference_audio_path

@@ -26,3 +26,4 @@ export type SrsQueue = Schemas["SrsQueue"];
 export type Progress = Schemas["ProgressRead"];
 
 export type { Recorder } from "./recorder";
+export type { AudioClip, Player } from "./player";

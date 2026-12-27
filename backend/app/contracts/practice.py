@@ -27,7 +27,7 @@ class GradeResult(Schema):
     overall: Score
     pronunciation: Score = Field(description="From Wav2Vec2 phoneme posteriors")
     prosody: Score | None = Field(
-        description="From DTW against the reference recording; null if there is none"
+        description="From DTW against the reference recording; null if not measured"
     )
     phonemes: list[PhonemeScore]
     model_version: str = Field(description="Scores are only comparable within one version")

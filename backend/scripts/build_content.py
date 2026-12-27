@@ -1,4 +1,7 @@
-"""Add phonemes to the hand-written exercises: data/source.toml -> data/exercises.json.
+"""Add phonemes and human recordings to the exercises.
+
+data/source.toml -> data/exercises.json and data/audio/. Each recording is checked by the grader,
+which also locates its words.
 
 Run from backend/ with the ML packages installed: python -m scripts.build_content
 """
@@ -10,12 +13,19 @@ from pathlib import Path
 from typing import Any
 
 from app.contracts.common import Accent
+from app.core.config import get_settings
+from app.modules.grading.acoustic import get_model
 from app.modules.grading.g2p import text_to_phonemes
 from app.modules.grading.phonemes import ACCEPTED
+from app.modules.grading.scoring import pronunciation_score
+from app.modules.grading.speech_grader import evaluate
+from scripts.recordings import fetch
 
 DATA = Path(__file__).resolve().parents[1] / "app" / "modules" / "content" / "data"
 ACCENTS = {"rp": Accent.EN_GB_RP, "ga": Accent.EN_US_GA}
+AUDIO = DATA / "audio"
 KINDS = {"sentence": "sentence", "drill": "phoneme"}  # in learning order
+MIN_SCORE = 88  # a lower score means a wrong sentence, a bad recording or an unusual reading
 WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
 
 
@@ -58,6 +68,24 @@ def distance(a: list[str], b: list[str]) -> int:
     return row[-1]
 
 
+def record(source: dict[str, str], key: str, spoken: list[list[str]], accent: Accent):
+    """Fetch a recording if needed. Return its file name, the span of each word, and its score."""
+    corpus, speaker = source["corpus"], source["speaker"]
+    path = AUDIO / f"{corpus}-{speaker}-{key}.wav"
+    if not path.exists():
+        path.write_bytes(fetch(corpus, speaker, key))
+
+    settings = get_settings()
+    model = get_model(settings.acoustic_model, settings.torch_device)
+    phonemes = evaluate(model, path, [s for word in spoken for s in word], accent).phonemes
+    spans, first = [], 0
+    for word in spoken:
+        last = first + len(word) - 1
+        spans.append({"start_ms": phonemes[first].start_ms, "end_ms": phonemes[last].end_ms})
+        first = last + 1
+    return path.name, spans, pronunciation_score(phonemes)
+
+
 def build() -> dict[str, Any]:
     source = tomllib.loads((DATA / "source.toml").read_text("utf-8"))
     exercises, phonemes, problems = [], [], []
@@ -81,18 +109,26 @@ def build() -> dict[str, Any]:
                             problems.append(f"{name} {word!r} has no /{sound}/: {symbols}")
                     phonemes.append({"accent": accent, "symbol": sound, "example_word": words[0]})
 
-                exercises.append(
-                    {
-                        "accent": accent,
-                        "kind": kind,
-                        "level": entry["level"],
-                        "text": text,
-                        "words": [
-                            {"text": word, "phonemes": symbols}
-                            for word, symbols in zip(words, spoken, strict=True)
-                        ],
-                    }
-                )
+                exercise = {
+                    "accent": accent,
+                    "kind": kind,
+                    "level": entry["level"],
+                    "text": text,
+                    "words": [
+                        {"text": word, "phonemes": symbols}
+                        for word, symbols in zip(words, spoken, strict=True)
+                    ],
+                }
+                if "recording" in entry:
+                    file, spans, score = record(
+                        source["speakers"][name], entry["recording"], spoken, accent
+                    )
+                    if score < MIN_SCORE:
+                        problems.append(f"{name} {text!r}: the recording scores only {score}")
+                    exercise["reference_audio_path"] = file
+                    for word, span in zip(exercise["words"], spans, strict=True):
+                        word["reference_span"] = span
+                exercises.append(exercise)
     if problems:
         raise SystemExit("\n".join(problems))
     return {"phonemes": phonemes, "exercises": exercises}
@@ -107,4 +143,8 @@ if __name__ == "__main__":
         for key, rows in content.items()
     ]
     (DATA / "exercises.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    used = {row.get("reference_audio_path") for row in content["exercises"]}
+    for path in AUDIO.glob("*.wav"):
+        if path.name not in used:
+            path.unlink()
     print(f"Wrote {len(content['exercises'])} exercises and {len(content['phonemes'])} sounds")

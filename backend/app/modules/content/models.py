@@ -31,5 +31,5 @@ class Exercise(IdMixin, Base):
     text: Mapped[str] = mapped_column(Text)
     # list[ExerciseWord] as JSON.
     words: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
-    # Relative to Settings.media_dir.
+    # Relative to data/audio.
     reference_audio_path: Mapped[str | None] = mapped_column(String(255))

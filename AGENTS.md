@@ -45,7 +45,7 @@ needs it:
 | `backend/migrations/` | database migrations, one linear history |
 | `compose.yaml`, `deploy/`, `*/Dockerfile`, `.env.example` | deployment |
 | `backend/pyproject.toml`, `frontend/package.json` | dependencies |
-| `frontend/src/{lib,contracts}/` | API client, type names, the `Recorder` interface |
+| `frontend/src/{lib,contracts}/` | API client, type names, the `Recorder` and `Player` interfaces |
 | `contracts/openapi.json`, `frontend/src/contracts/api.gen.ts` | **Generated.** Never edit by hand |
 
 ## Rules
@@ -75,8 +75,14 @@ Not enforced automatically:
 ## Changing the exercises
 
 Edit `backend/app/modules/content/data/source.toml`, run `make content`, and commit it with the
-generated `exercises.json`. Phonemes come from `grading/g2p.py`, the symbols the grader knows. Every
+generated `exercises.json` and `audio/`. Phonemes come from `grading/g2p.py`, the symbols the grader knows. Every
 deployment loads the file; exercises removed from it are hidden, not deleted.
+
+Sentences are chosen from public corpora of human speech, so that each has a correct recording to
+listen to. `make content` downloads missing ones into `data/audio/` (`scripts/recordings.py`),
+rejects those the grader scores below 88, and stores where each word is. Change the speaker under
+`[speakers.*]` in `source.toml`. The licences require the credits in `data/audio/CREDITS.md` and on
+the `/credits` page: update both when adding a source.
 
 ## Changing the database
 
@@ -130,4 +136,7 @@ records again. Recordings are deleted once graded unless `APP_KEEP_RECORDINGS` i
   languages ("up" is heard as Spanish-like "ap"): a third of single words spoken correctly by real
   people scored below 70. Drills of three words are affected too, sentences much less.
 - **Licence:** `phonemizer` and eSpeak NG are GPLv3. Check this before distributing the app.
-- **Reference audio:** DTW needs a native recording per exercise, as 16 kHz mono PCM WAV. Without one, `prosody` is null.
+- **Rhythm and melody are not graded.** `SCORE_PROSODY` in `grading/scoring.py` is off, because the
+  DTW rhythm score punished correct speech: British natives compared with the reference speaker
+  scored 73 on average and as low as 20. Pitch, stress and loudness are not measured at all.
+- **Drills have no recording to listen to**, only sentences do.

@@ -15,7 +15,7 @@ export type AttemptState =
   | { name: "recording" }
   | { name: "sending" }
   | { name: "grading" }
-  | { name: "graded"; attempt: Attempt }
+  | { name: "graded"; attempt: Attempt; recording: Blob }
   | { name: "failed"; message: string; retry: Retry | null };
 
 /** How to continue without recording again. */
@@ -139,7 +139,7 @@ export class AttemptFlow {
       }
       if (run !== this.run) return;
       if (attempt.status === "graded" && attempt.result) {
-        return this.set({ name: "graded", attempt });
+        return this.set({ name: "graded", attempt, recording: this.wav! });
       }
       if (attempt.status !== "pending") return this.fail(gradingMessage(attempt.error_code));
     }

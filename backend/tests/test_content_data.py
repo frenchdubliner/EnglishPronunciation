@@ -2,9 +2,11 @@
 
 import json
 import tomllib
+import wave
 from collections import Counter
 
 from app.modules.content.seed import DATA, exercise_id
+from app.modules.content.service import AUDIO
 from app.modules.grading.phonemes import ACCEPTED
 
 CONTENT = json.loads(DATA.read_text("utf-8"))
@@ -40,3 +42,19 @@ def test_words_appear_in_the_text_in_order() -> None:
         position = 0
         for word in exercise["words"]:
             position = exercise["text"].index(word["text"], position) + len(word["text"])
+
+
+def test_recordings_match_the_exercises() -> None:
+    recorded = [e for e in EXERCISES if "reference_audio_path" in e]
+    names = [e["reference_audio_path"] for e in recorded]
+    assert sorted(names) == sorted(path.name for path in AUDIO.glob("*.wav"))
+    assert {e["text"] for e in EXERCISES if e["kind"] == "sentence"} <= {
+        e["text"] for e in recorded
+    }, "every sentence can be listened to"
+    for exercise in recorded:
+        with wave.open(str(AUDIO / exercise["reference_audio_path"])) as wav:
+            assert (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) == (16000, 1, 2)
+            duration = 1000 * wav.getnframes() / 16000
+        spans = [word["reference_span"] for word in exercise["words"]]
+        times = [t for span in spans for t in (span["start_ms"], span["end_ms"])]
+        assert times == sorted(times) and times[-1] <= duration + 20, exercise["text"]

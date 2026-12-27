@@ -55,4 +55,8 @@ def get_exercise(exercise_id: UUID, service: Service) -> ExerciseRead:
     },
 )
 def get_reference_audio(exercise_id: UUID, service: Service) -> FileResponse:
-    return FileResponse(service.get_reference_audio(exercise_id), media_type="audio/wav")
+    return FileResponse(
+        service.get_reference_audio(exercise_id),
+        media_type="audio/wav",
+        headers={"Cache-Control": "private, max-age=3600"},
+    )

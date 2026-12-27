@@ -4,6 +4,7 @@ from pathlib import Path
 from app.contracts.ports import GradingError, GradingTarget
 from app.contracts.practice import GradeResult, PhonemeScore
 from app.core.config import Settings
+from app.modules.grading import scoring
 from app.modules.grading.acoustic import AcousticOutput, get_model
 from app.modules.grading.alignment import dtw
 from app.modules.grading.audio import load_waveform
@@ -58,7 +59,7 @@ class GradingService:
         )
 
     def _prosody(self, learner: AcousticOutput, reference_audio: Path | None) -> float | None:
-        if reference_audio is None:
+        if reference_audio is None or not scoring.SCORE_PROSODY:
             return None
         try:
             reference = self._model.run(load_waveform(reference_audio).samples)

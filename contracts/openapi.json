@@ -122,6 +122,27 @@
         "title": "AttemptStatus",
         "type": "string"
       },
+      "AudioSpan": {
+        "additionalProperties": false,
+        "properties": {
+          "end_ms": {
+            "minimum": 0.0,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "start_ms": {
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_ms",
+          "end_ms"
+        ],
+        "title": "AudioSpan",
+        "type": "object"
+      },
       "Body_create_attempt": {
         "properties": {
           "audio": {
@@ -264,6 +285,17 @@
             "title": "Phonemes",
             "type": "array"
           },
+          "reference_span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioSpan"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the word is in the reference recording, if there is one"
+          },
           "text": {
             "examples": [
               "nurse"
@@ -320,7 +352,7 @@
                 "type": "null"
               }
             ],
-            "description": "From DTW against the reference recording; null if there is none",
+            "description": "From DTW against the reference recording; null if not measured",
             "title": "Prosody"
           }
         },

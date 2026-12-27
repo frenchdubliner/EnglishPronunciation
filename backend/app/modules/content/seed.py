@@ -44,6 +44,7 @@ def seed(session: Session) -> int:
             session.add(row)
         for name, value in item.items():
             setattr(row, name, value)
+        row.reference_audio_path = item.get("reference_audio_path")
         row.position = positions[group]
         row.active = True
     for row in unused.values():

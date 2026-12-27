@@ -20,6 +20,9 @@ SCORING_VERSION = "1"
 
 ZERO_PROBABILITY = 0.02  # scores 0; a probability of 1 scores 100, on a logarithmic scale
 
+# Off, because it is unfair to correct speech: measured against one British speaker, sentences read
+# by other British speakers scored 73 on average and as low as 20 (American ones 97 and 76).
+SCORE_PROSODY = False
 PROSODY_WEIGHT = 0.15
 # Mean distance between the two timelines, as a share of the length.
 GOOD_TIMING, BAD_TIMING = 0.03, 0.15

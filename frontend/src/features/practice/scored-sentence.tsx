@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Exercise, PhonemeScore } from "@/contracts";
 import { BAND_LABEL, BAND_STYLE } from "./bands";
 import { formatScore } from "./score";
-import { scoreSentence, type ScoredLetters } from "./sentence";
+import { scoreSentence, type ScoredLetters, type SentencePart } from "./sentence";
 import { SoundDetails } from "./sound-details";
 
 const POPOVER_WIDTH = 320;
+
+const LEADING_PUNCTUATION = /^\S+/;
+
+/** Shown inside the word, so that a full stop never starts a line. */
+const punctuationAfter = (part: SentencePart | undefined) =>
+  part?.kind === "gap" ? part.text.match(LEADING_PUNCTUATION)?.[0] : undefined;
 
 interface Selection {
   key: string;
@@ -18,9 +24,12 @@ interface Selection {
 export function ScoredSentence({
   exercise,
   scores,
+  listen,
 }: {
   exercise: Exercise;
   scores: PhonemeScore[] | null;
+  /** Buttons to hear a word, shown with the details of its sounds. */
+  listen: (wordIndex: number) => ReactNode;
 }) {
   const parts = useMemo(() => scoreSentence(exercise, scores ?? []), [exercise, scores]);
   const container = useRef<HTMLDivElement>(null);
@@ -75,7 +84,7 @@ export function ScoredSentence({
         {parts.map((part, i) =>
           part.kind === "gap" ? (
             <span key={i} aria-hidden>
-              {part.text}
+              {i > 0 ? part.text.replace(LEADING_PUNCTUATION, "") : part.text}
             </span>
           ) : (
             <span key={i} className="inline-block">
@@ -90,9 +99,11 @@ export function ScoredSentence({
                     onToggle={(event) => toggle(key, event)}
                     onClose={() => setSelected(null)}
                     accent={exercise.accent}
+                    listen={listen(part.index)}
                   />
                 );
               })}
+              <span aria-hidden>{punctuationAfter(parts[i + 1])}</span>
             </span>
           ),
         )}
@@ -106,11 +117,13 @@ interface LetterButtonProps {
   word: string;
   selection: Selection | null;
   accent: Exercise["accent"];
+  listen: ReactNode;
   onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
   onClose: () => void;
 }
 
-function LetterButton({ group, word, selection, accent, onToggle, onClose }: LetterButtonProps) {
+function LetterButton(props: LetterButtonProps) {
+  const { group, word, selection, accent, listen, onToggle, onClose } = props;
   const trigger = useRef<HTMLButtonElement>(null);
   const { letters, scores, band } = group;
   if (!band) {
@@ -142,6 +155,7 @@ function LetterButton({ group, word, selection, accent, onToggle, onClose }: Let
           trigger={() => trigger.current}
         >
           <SoundDetails scores={scores} accent={accent} />
+          {listen}
         </Popover>
       )}
     </>
@@ -153,7 +167,7 @@ interface PopoverProps {
   label: string;
   trigger: () => HTMLButtonElement | null;
   onClose: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 /** Follows its button in the document, so Tab continues with the next letters. */

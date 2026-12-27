@@ -18,9 +18,17 @@ class PhonemeRead(Schema):
     example_word: str = Field(examples=["nurse"])
 
 
+class AudioSpan(Schema):
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(ge=0)
+
+
 class ExerciseWord(Schema):
     text: str = Field(examples=["nurse"])
     phonemes: list[str] = Field(min_length=1, examples=[["n", "ɜː", "s"]])
+    reference_span: AudioSpan | None = Field(
+        default=None, description="Where the word is in the reference recording, if there is one"
+    )
 
 
 class ExerciseRead(Schema):

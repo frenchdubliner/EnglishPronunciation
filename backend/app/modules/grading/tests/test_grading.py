@@ -10,8 +10,8 @@ from app.contracts.common import Accent
 from app.contracts.content import ExerciseWord
 from app.contracts.ports import GradingError, GradingTarget
 from app.core.config import Settings
+from app.modules.grading import scoring, speech_grader
 from app.modules.grading import service as service_module
-from app.modules.grading import speech_grader
 from app.modules.grading.acoustic import AcousticOutput
 from app.modules.grading.alignment import DtwResult, PhonemeSpan, align_phonemes, dtw
 from app.modules.grading.audio import SAMPLE_RATE, load_waveform
@@ -296,14 +296,19 @@ def test_service_uses_the_target_phonemes(grade) -> None:
     assert result.model_version.startswith("fake+scoring.")
 
 
-def test_service_compares_with_the_reference(grade, tmp_path: Path) -> None:
+def test_service_compares_with_the_reference(grade, tmp_path: Path, monkeypatch) -> None:
     reference = tmp_path / "reference.wav"
     reference.write_bytes(wav(tone(0.5)))
+    assert grade(reference).prosody is None, "switched off"
+    monkeypatch.setattr(scoring, "SCORE_PROSODY", True)
     assert grade(reference).prosody == 100
 
 
 @pytest.mark.parametrize("content", [None, b"broken"])
-def test_bad_reference_does_not_fail_the_learner(grade, tmp_path: Path, content) -> None:
+def test_bad_reference_does_not_fail_the_learner(
+    grade, tmp_path: Path, monkeypatch, content
+) -> None:
+    monkeypatch.setattr(scoring, "SCORE_PROSODY", True)
     reference = tmp_path / "reference.wav"
     if content is not None:
         reference.write_bytes(content)

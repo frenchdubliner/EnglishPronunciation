@@ -1,15 +1,27 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import type { Accent, Attempt, Exercise, PhonemeScore, Progress, Recorder, SrsQueue } from "@/contracts";
+import type {
+  Accent,
+  Attempt,
+  Exercise,
+  PhonemeScore,
+  Player,
+  Progress,
+  Recorder,
+  SrsQueue,
+} from "@/contracts";
 import type { AttemptState } from "./attempt";
 import { BAND_LABEL, BAND_STYLE } from "./bands";
+import { correctWord, learnerWord } from "./clips";
 import { hintFor } from "./hints";
 import { LevelMeter } from "./level-meter";
+import { PlayButton } from "./play-button";
 import { bandOf, formatScore, weakestSounds, type Band } from "./score";
 import { ScoredSentence } from "./scored-sentence";
 import { playLevelUp, playPass, prepareSounds, useMuted } from "./sounds";
 import { useAttempt } from "./use-attempt";
+import { usePlayback } from "./use-playback";
 import { XpBar } from "./xp-bar";
 
 export interface PracticeArenaProps {
@@ -19,6 +31,10 @@ export interface PracticeArenaProps {
   progress: Progress | null;
   /** Injected by the page, so this feature does not depend on features/recorder. */
   createRecorder: () => Recorder;
+  /** Injected for the same reason. */
+  createPlayer: () => Player;
+  /** Where the correct recording of an exercise is, for those that have one. */
+  referenceAudioUrl: (exerciseId: string) => string;
   /** An attempt was graded and its XP saved: time to load the new progress. */
   onGraded: (attempt: Attempt) => void;
   /** The learner has gone past the last exercise. */
@@ -30,6 +46,8 @@ const ACCENT_NAME: Record<Accent, string> = {
   "en-US-GA": "American (GA)",
 };
 
+const SLOW = 0.7;
+
 const BUTTON =
   "rounded-full px-6 py-3 text-lg font-semibold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none";
 const SECONDARY = `${BUTTON} border border-slate-400 text-slate-800 hover:bg-slate-100`;
@@ -38,6 +56,8 @@ export function PracticeArena({
   items,
   progress,
   createRecorder,
+  createPlayer,
+  referenceAudioUrl,
   onGraded,
   onFinished,
 }: PracticeArenaProps) {
@@ -67,6 +87,10 @@ export function PracticeArena({
         targets={item.target_phonemes}
         position={`${index + 1} of ${items.length}`}
         createRecorder={createRecorder}
+        createPlayer={createPlayer}
+        referenceUrl={
+          item.exercise.has_reference_audio ? referenceAudioUrl(item.exercise.id) : null
+        }
         onGraded={onGraded}
         onNext={() => (isLast ? onFinished() : setIndex(index + 1))}
       />
@@ -79,13 +103,16 @@ interface ExerciseCardProps {
   targets: string[];
   position: string;
   createRecorder: () => Recorder;
+  createPlayer: () => Player;
+  referenceUrl: string | null;
   onGraded: (attempt: Attempt) => void;
   onNext: () => void;
 }
 
 function ExerciseCard(props: ExerciseCardProps) {
-  const { exercise, targets, position, createRecorder, onNext } = props;
+  const { exercise, targets, position, createRecorder, createPlayer, referenceUrl, onNext } = props;
   const { state, flow } = useAttempt(exercise.id, createRecorder);
+  const playback = usePlayback(createPlayer);
 
   const celebrate = useEffectEvent((attempt: Attempt) => {
     props.onGraded(attempt);
@@ -98,6 +125,41 @@ function ExerciseCard(props: ExerciseCardProps) {
   }, [state]);
 
   const attempt = state.name === "graded" ? state.attempt : null;
+  const recording = state.name === "graded" ? state.recording : null;
+  // The microphone would pick up the speakers.
+  const canListen = ["ready", "graded", "failed"].includes(state.name);
+
+  function listenToWord(index: number) {
+    const word = exercise.words[index]?.text;
+    const correct = referenceUrl && correctWord(exercise, referenceUrl, index);
+    const yours =
+      attempt && recording && learnerWord(exercise, attempt.result!.phonemes, recording, index);
+    if (!correct && !yours) return null;
+    return (
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="w-full text-sm text-slate-600">Hear “{word}”</span>
+        {correct && (
+          <PlayButton
+            id={`correct:${index}`}
+            clip={correct}
+            playback={playback}
+            label="Correct"
+            description={`Correct “${word}”`}
+          />
+        )}
+        {yours && (
+          <PlayButton
+            id={`you:${index}`}
+            clip={yours}
+            playback={playback}
+            label="You"
+            description={`You saying “${word}”`}
+          />
+        )}
+        {playback.failed && <PlaybackError />}
+      </div>
+    );
+  }
   const canCancel = state.name === "starting" || state.name === "recording";
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
@@ -109,13 +171,51 @@ function ExerciseCard(props: ExerciseCardProps) {
         <span>{position}</span>
       </header>
 
-      <ScoredSentence exercise={exercise} scores={attempt?.result?.phonemes ?? null} />
+      <ScoredSentence
+        exercise={exercise}
+        scores={attempt?.result?.phonemes ?? null}
+        listen={listenToWord}
+      />
+
+      {canListen && (referenceUrl || recording) && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {referenceUrl && (
+            <>
+              <PlayButton
+                id="correct"
+                clip={{ source: referenceUrl }}
+                playback={playback}
+                label="Listen"
+                description="Listen to the correct pronunciation"
+              />
+              <PlayButton
+                id="slow"
+                clip={{ source: referenceUrl, speed: SLOW }}
+                playback={playback}
+                label="Slowly"
+                description="Slowly: listen to the correct pronunciation"
+              />
+            </>
+          )}
+          {recording && (
+            <PlayButton
+              id="you"
+              clip={{ source: recording }}
+              playback={playback}
+              label="Your recording"
+            />
+          )}
+          {playback.failed && <PlaybackError />}
+        </div>
+      )}
 
       <div className="mt-6 flex min-h-12 flex-col justify-center">
         {state.name === "recording" && <LevelMeter level={flow.level} />}
         {/* Always present, so screen readers announce each change. */}
         <p role="status" className={attempt ? "sr-only" : "text-center text-slate-700"}>
-          {statusText(state)}
+          {state.name === "ready" && referenceUrl
+            ? "Listen first, then press record and read the sentence aloud."
+            : statusText(state)}
         </p>
         {state.name === "failed" && (
           <p role="alert" className="rounded-lg bg-red-50 p-3 text-center text-red-900">
@@ -129,6 +229,7 @@ function ExerciseCard(props: ExerciseCardProps) {
         <MainButton
           state={state}
           onRecord={() => {
+            playback.stop();
             prepareSounds();
             void flow.record();
           }}
@@ -152,6 +253,14 @@ function ExerciseCard(props: ExerciseCardProps) {
 
       {attempt && <Advice scores={attempt.result!.phonemes} accent={exercise.accent} />}
     </article>
+  );
+}
+
+function PlaybackError() {
+  return (
+    <p role="alert" className="text-sm text-red-800">
+      The sound could not be played.
+    </p>
   );
 }
 

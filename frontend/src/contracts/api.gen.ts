@@ -355,6 +355,13 @@ export interface components {
          * @enum {string}
          */
         AttemptStatus: "pending" | "graded" | "failed";
+        /** AudioSpan */
+        AudioSpan: {
+            /** End Ms */
+            end_ms: number;
+            /** Start Ms */
+            start_ms: number;
+        };
         /** Body_create_attempt */
         Body_create_attempt: {
             /**
@@ -426,6 +433,8 @@ export interface components {
              *     ]
              */
             phonemes: string[];
+            /** @description Where the word is in the reference recording, if there is one */
+            reference_span?: components["schemas"]["AudioSpan"] | null;
             /**
              * Text
              * @example nurse
@@ -453,7 +462,7 @@ export interface components {
             pronunciation: number;
             /**
              * Prosody
-             * @description From DTW against the reference recording; null if there is none
+             * @description From DTW against the reference recording; null if not measured
              */
             prosody: number | null;
         };

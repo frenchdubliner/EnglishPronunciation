@@ -15,6 +15,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/login">Log in</Link>
         </nav>
         <main>{children}</main>
+        <footer className="mt-12 text-sm text-slate-600">
+          <Link href="/credits" className="underline">
+            Recording credits
+          </Link>
+        </footer>
       </body>
     </html>
   );

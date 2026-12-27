@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Progress, SrsQueue } from "@/contracts";
+import { referenceAudioUrl } from "@/features/content";
+import { createPlayer } from "@/features/playback";
 import { PracticeArena } from "@/features/practice";
 import { getProgress } from "@/features/progress";
 import { createRecorder } from "@/features/recorder";
@@ -67,6 +69,8 @@ export default function PracticePage() {
       items={state.queue.items}
       progress={progress}
       createRecorder={createRecorder}
+      createPlayer={createPlayer}
+      referenceAudioUrl={referenceAudioUrl}
       onGraded={refreshProgress}
       onFinished={reload}
     />
