@@ -1,0 +1,64 @@
+# Self-hosting and production use this same file; .env holds the differences.
+name: pronunciation
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:${HTTP_PORT:-80}"
+      - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${APP_PUBLIC_URL:-http://localhost}}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [backend, frontend]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        EXTRAS: ${BACKEND_EXTRAS:-postgres}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
+      APP_DATABASE_URL: ${APP_DATABASE_URL:-sqlite:////data/app.db}
+      APP_MEDIA_DIR: /data/media
+    volumes:
+      - backend:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 30s
+      start_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  # Only started with COMPOSE_PROFILES=postgres.
+  db:
+    image: postgres:17-alpine
+    profiles: [postgres]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pronunciation
+      POSTGRES_DB: pronunciation
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pronunciation"]
+      interval: 5s
+      retries: 12
+
+volumes:
+  backend:
+  caddy:
+  postgres:

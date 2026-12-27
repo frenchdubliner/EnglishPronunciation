@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pronunciation-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.121",            # 0.121 introduced Depends(scope=...), used in core/db.py
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0.30",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "python-multipart>=0.0.9",
+  "argon2-cffi>=23.1",
+  "email-validator>=2.2",
+  "alembic>=1.13",
+]
+
+[project.optional-dependencies]
+# Only app/modules/grading may import these; everyone else can skip the download.
+ml = [
+  "torch>=2.4",
+  "torchaudio>=2.4",
+  "transformers>=4.44",
+  "soundfile>=0.12",
+  "numpy>=1.26",
+  "scipy>=1.13",
+  "phonemizer>=3.3",       # text to IPA through espeak-ng
+  "espeakng-loader>=0.2",  # bundles the espeak-ng library and voices
+]
+postgres = ["psycopg[binary]>=3.2"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "app"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File", "fastapi.Form"]
